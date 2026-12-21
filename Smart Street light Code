@@ -1,0 +1,102 @@
+// Intelligent Traffic-Aware Solar Street Lighting
+// Arduino UNO
+
+// Pin declarations
+const int LDR = A0;
+const int IR1 = 2;
+const int IR2 = 3;
+
+const int LIGHT1 = 5;
+const int LIGHT2 = 6;
+
+// LDR threshold
+int threshold = 500;
+
+// Brightness levels
+int LOW_BRIGHTNESS = 70;
+int HIGH_BRIGHTNESS = 255;
+
+void setup() {
+
+  pinMode(LDR, INPUT);
+
+  pinMode(IR1, INPUT);
+  pinMode(IR2, INPUT);
+
+  pinMode(LIGHT1, OUTPUT);
+  pinMode(LIGHT2, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  // Read sensors
+  int ldrValue = analogRead(LDR);
+
+  int ir1Value = digitalRead(IR1);
+  int ir2Value = digitalRead(IR2);
+
+  // Check day or night
+  bool night = (ldrValue < threshold);
+
+  // IR sensors are assumed active LOW
+  bool vehicle1 = (ir1Value == LOW);
+  bool vehicle2 = (ir2Value == LOW);
+
+  int brightness1 = 0;
+  int brightness2 = 0;
+
+  if (night) {
+
+    // Default low brightness at night
+    brightness1 = LOW_BRIGHTNESS;
+    brightness2 = LOW_BRIGHTNESS;
+
+    // Vehicle detected in Zone 1
+    if (vehicle1) {
+      brightness1 = HIGH_BRIGHTNESS;
+    }
+
+    // Vehicle detected in Zone 2
+    if (vehicle2) {
+      brightness2 = HIGH_BRIGHTNESS;
+    }
+
+  }
+
+  else {
+
+    // Daytime: lights OFF
+    brightness1 = 0;
+    brightness2 = 0;
+
+  }
+
+  // Control streetlights using PWM
+  analogWrite(LIGHT1, brightness1);
+  analogWrite(LIGHT2, brightness2);
+
+  // Serial Monitor
+  Serial.println("----------------------");
+
+  Serial.print("LDR Value: ");
+  Serial.println(ldrValue);
+
+  Serial.print("Condition: ");
+  Serial.println(night ? "NIGHT" : "DAY");
+
+  Serial.print("IR1: ");
+  Serial.println(vehicle1 ? "Vehicle Detected" : "No Vehicle");
+
+  Serial.print("IR2: ");
+  Serial.println(vehicle2 ? "Vehicle Detected" : "No Vehicle");
+
+  Serial.print("Light 1 Brightness: ");
+  Serial.println(brightness1);
+
+  Serial.print("Light 2 Brightness: ");
+  Serial.println(brightness2);
+
+  delay(500);
+}
